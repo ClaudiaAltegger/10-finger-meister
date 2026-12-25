@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="de" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>10-Finger-Meister – Blindschreiben lernen</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+                    },
+                    animation: {
+                        'pulse-soft': 'pulseSoft 1.4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'shake': 'shake 0.28s cubic-bezier(.36,.07,.19,.97) both',
+                    },
+                    keyframes: {
+                        pulseSoft: {
+                            '0%, 100%': { transform: 'scale(1)', opacity: '1' },
+                            '50%': { transform: 'scale(1.04)', opacity: '0.88' },
+                        },
+                        shake: {
+                            '10%, 90%': { transform: 'translate3d(-1px, 0, 0)' },
+                            '20%, 80%': { transform: 'translate3d(2px, 0, 0)' },
+                            '30%, 50%, 70%': { transform: 'translate3d(-3px, 0, 0)' },
+                            '40%, 60%': { transform: 'translate3d(3px, 0, 0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Optionale Google Fonts mit sauberem System-Fallback -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        /* Tastatur-Tasten */
+        .key-cap {
+            transition: transform 0.08s ease, background-color 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+            user-select: none;
+            position: relative;
+        }
+
+        /* Haptische Orientierungsstriche auf F und J */
+        .key-homing::after {
+            content: '';
+            position: absolute;
+            bottom: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 14px;
+            height: 2.5px;
+            border-radius: 2px;
+            background-color: currentColor;
+            opacity: 0.7;
+        }
+
+        /* Finger-Farbcodierung (aktiviert über .show-finger-colors) */
+        .show-finger-colors .finger-l-pinky,
+        .show-finger-colors .finger-r-pinky {
+            background-color: #ffe4e6;
+            border-color: #fda4af;
+            color: #9f1239;
+        }
+        .dark .show-finger-colors .finger-l-pinky,
+        .dark .show-finger-colors .finger-r-pinky {
+            background-color: rgba(159, 18, 57, 0.28);
+            border-color: rgba(244, 63, 94, 0.45);
+            color: #fda4af;
+        }
+
+        .show-finger-colors .finger-l-ring,
+        .show-finger-colors .finger-r-ring {
+            background-color: #fef3c7;
+            border-color: #fcd34d;
+            color: #92400e;
+        }
+        .dark .show-finger-colors .finger-l-ring,
+        .dark .show-finger-colors .finger-r-ring {
+            background-color: rgba(146, 64, 14, 0.28);
+            border-color: rgba(245, 158, 11, 0.45);
+            color: #fcd34d;
+        }
+
+        .show-finger-colors .finger-l-middle,
+        .show-finger-colors .finger-r-middle {
+            background-color: #d1fae5;
+            border-color: #6ee7b7;
+            color: #065f46;
+        }
+        .dark .show-finger-colors .finger-l-middle,
+        .dark .show-finger-colors .finger-r-middle {
+            background-color: rgba(6, 95, 70, 0.28);
+            border-color: rgba(16, 185, 129, 0.45);
+            color: #6ee7b7;
+        }
+
+        .show-finger-colors .finger-l-index {
+            background-color: #e0f2fe;
+            border-color: #7dd3fc;
+            color: #075985;
+        }
+        .dark .show-finger-colors .finger-l-index {
+            background-color: rgba(7, 89, 133, 0.32);
+            border-color: rgba(14, 165, 233, 0.45);
+            color: #7dd3fc;
+        }
+
+        .show-finger-colors .finger-r-index {
+            background-color: #e0e7ff;
+            border-color: #a5b4fc;
+            color: #3730a3;
+        }
+        .dark .show-finger-colors .finger-r-index {
+            background-color: rgba(55, 48, 163, 0.32);
+            border-color: rgba(99, 102, 241, 0.45);
+            color: #a5b4fc;
+        }
+
+        .show-finger-colors .finger-thumb {
+            background-color: #f1f5f9;
+            border-color: #cbd5e1;
+            color: #334155;
+        }
+        .dark .show-finger-colors .finger-thumb {
+            background-color: rgba(51, 65, 85, 0.45);
+            border-color: rgba(100, 116, 139, 0.5);
+            color: #cbd5e1;
+        }
+
+        /* Zieltaste & Shift-Hilfstaste */
+        .key-target {
+            background-color: #2563eb !important;
+            border-color: #1d4ed8 !important;
+            color: #ffffff !important;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.35), 0 4px 12px -2px rgba(37, 99, 235, 0.45) !important;
+            z-index: 10;
+            animation: pulseSoft 1.3s infinite;
+        }
+
+        .key-shift-target {
+            background-color: #e11d48 !important;
+            border-color: #be123c !important;
+            color: #ffffff !important;
+            box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.35) !important;
+            z-index: 10;
+        }
+
+        /* Tastendruck-Feedback */
+        .key-hit {
+            background-color: #10b981 !important;
+            border-color: #059669 !important;
+            color: #ffffff !important;
+            transform: translateY(2px) scale(0.96);
+        }
+
+        .key-miss {
+            background-color: #ef4444 !important;
+            border-color: #dc2626 !important;
+            color: #ffffff !important;
+            transform: translateY(2px) scale(0.96);
+        }
+
+        /* SVG Finger */
+        .svg-finger {
+            transition: fill 0.14s ease, stroke 0.14s ease, transform 0.14s ease;
+            transform-origin: center bottom;
+        }
+
+        /* Weicher Tipp-Cursor */
+        .char-current {
+            position: relative;
+        }
+        .char-current::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: -2px;
+            height: 3px;
+            background-color: #2563eb;
+            border-radius: 2px;
+        }
+        .dark .char-current::after {
+            background-color: #60a5fa;
+        }
+
+        /* Dezente Scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.4);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.7);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-blue-200 dark:selection:bg-blue-900">
+
+    <!-- ================= HEADER / NAVIGATION ================= -->
+    <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+            <!-- Logo -->
+            <button onclick="switchView('lessons')" class="flex items-center gap-2.5 text-left group">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-sm shadow-blue-500/20 group-hover:scale-105 transition-transform">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <rect x="2" y="5" width="20" height="14" rx="3" />
+                        <path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M8 13h8" stroke-linecap="round" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg leading-tight tracking-tight">10-Finger-Meister</h1>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden md:block">72 Übungen · QWERTZ · Zeit-Sprints</p>
+                </div>
+            </button>
+
+            <!-- Haupt-Tabs -->
+            <nav class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200/70 dark:border-slate-700/70">
+                <button id="tab-lessons" onclick="switchView('lessons')" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all">
+                    Übersicht
+                </button>
+                <button id="tab-practice" onclick="switchView('practice')" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all">
+                    Training
+                </button>
+            </nav>
+
+            <!-- Toolbar-Toggles -->
+            <div class="flex items-center gap-1 sm:gap-1.5">
+                <!-- Tipp-Modus: Fehler korrigieren vs. Weitertippen -->
+                <button id="btn-toggle-strict" onclick="toggleSetting('strictMode')" title="Tipp-Modus wechseln: Fehler korrigieren vs. Weitertippen" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-medium transition-colors">
+                    <span id="strict-label">Korrektur</span>
+                </button>
+
+                <!-- Tastatur ein/aus -->
+                <button id="btn-toggle-keyboard" onclick="toggleSetting('showKeyboard')" title="Tastatur ein-/ausblenden" class="p-2 rounded-xl border border-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors" aria-label="Tastatur">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <rect x="2" y="6" width="20" height="12" rx="2" />
+                        <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10" stroke-linecap="round" />
+                    </svg>
+                </button>
+
+                <!-- Fingerfarben ein/aus -->
+                <button id="btn-toggle-colors" onclick="toggleSetting('showColors')" title="Finger-Farbcodierung ein-/ausblenden (Blind-Modus)" class="p-2 rounded-xl border border-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors" aria-label="Farben">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
+                    </svg>
+                </button>
+
+                <!-- Hände ein/aus -->
+                <button id="btn-toggle-hands" onclick="toggleSetting('showHands')" title="Handführung ein-/ausblenden" class="p-2 rounded-xl border border-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors" aria-label="Hände">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0m-6-3V11m0-5.5v-1a1.5 1.5 0 013 0v1m0 0V11m0-5.5a1.5 1.5 0 013 0v3m0 0V11" />
+                    </svg>
+                </button>
+
+                <!-- Sound ein/aus -->
+                <button id="btn-toggle-sound" onclick="toggleSetting('soundEnabled')" title="Tippgeräusche & Countdown-Ton ein-/ausschalten" class="p-2 rounded-xl border border-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors" aria-label="Ton">
+                    <svg id="icon-sound-on" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                    </svg>
+                    <svg id="icon-sound-off" class="w-4 h-4 sm:w-5 sm:h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+                    </svg>
+                </button>
+
+                <!-- Hell-/Dunkelmodus -->
+                <button id="btn-toggle-theme" onclick="toggleTheme()" title="Hell-/Dunkelmodus wechseln" class="p-2 rounded-xl border border-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors" aria-label="Farbschema">
+                    <svg id="icon-sun" class="w-4 h-4 sm:w-5 sm:h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                    <svg id="icon-moon" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================= HAUPTINHALT ================= -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
+
+        <!-- ========== ANSICHT 1: DASHBOARD / LEKTIONSÜBERSICHT ========== -->
+        <section id="view-lessons" class="space-y-6">
+            <!-- Dashboard-Statistik-Banner -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div class="space-y-1.5">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200/60 dark:border-blue-800/60">
+                                12 Lektionen · 72 Übungen
+                            </span>
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/60">
+                                ⏱️ Inkl. Zeit-Sprints
+                            </span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Dein Weg zum perfekten 10-Finger-Schreiben</h2>
+                        <p class="text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
+                            Jede Lektion führt dich über 6 abgestufte Übungen – von der Einführung über Wort- & Ausdauertraining bis zum abschließenden Zeit-Sprint.
+                        </p>
+                    </div>
+                    <button onclick="openResetModal()" class="self-start lg:self-center px-3 py-1.5 rounded-xl text-xs font-medium text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-slate-200 dark:border-slate-700 transition-colors">
+                        Fortschritt zurücksetzen
+                    </button>
+                </div>
+
+                <!-- 4 Kennzahlen-Karten -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-4 border border-slate-200/70 dark:border-slate-700/70">
+                        <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">Übungen absolviert</div>
+                        <div id="dash-exercises" class="text-2xl font-bold font-mono text-blue-600 dark:text-blue-400 mt-1">0 / 72</div>
+                    </div>
+                    <div class="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-4 border border-slate-200/70 dark:border-slate-700/70">
+                        <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">Gesammelte Sterne</div>
+                        <div id="dash-stars" class="text-2xl font-bold font-mono text-amber-500 mt-1">0 / 216</div>
+                    </div>
+                    <div class="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-4 border border-slate-200/70 dark:border-slate-700/70">
+                        <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">Beste Geschwindigkeit</div>
+                        <div id="dash-best-wpm" class="text-2xl font-bold font-mono text-indigo-600 dark:text-indigo-400 mt-1">0 WPM</div>
+                    </div>
+                    <div class="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-4 border border-slate-200/70 dark:border-slate-700/70">
+                        <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">Ø Genauigkeit</div>
+                        <div id="dash-avg-acc" class="text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-1">–</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 12 Lektionskarten -->
+            <div id="lessons-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Dynamisch per JS -->
+            </div>
+        </section>
+
+        <!-- ========== ANSICHT 2: TRAININGSBEREICH ========== -->
+        <section id="view-practice" class="hidden space-y-4">
+
+            <!-- Lektions-Header + Horizontaler 6-Übungen-Stepper -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div class="flex items-start sm:items-center gap-3">
+                        <button onclick="switchView('lessons')" title="Zurück zur Übersicht" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                            </svg>
+                        </button>
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span id="practice-lesson-badge" class="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300">Lektion 1</span>
+                                <span id="practice-timed-badge" class="hidden text-xs font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">⏱️ Zeit-Sprint</span>
+                                <h2 id="practice-lesson-title" class="font-bold text-base sm:text-lg">Anker-Tasten</h2>
+                            </div>
+                            <p id="practice-lesson-intro" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5"></p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 self-start md:self-center">
+                        <button onclick="resetCurrentExercise()" title="Übung neu starten (ESC)" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                            </svg>
+                            <span>Neu starten</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Horizontaler Übungs-Stepper (1 bis 6) -->
+                <div class="overflow-x-auto pb-1 -mx-1 px-1">
+                    <div id="exercise-stepper" class="flex items-stretch gap-2 min-w-max">
+                        <!-- Dynamisch: 6 Übungs-Buttons -->
+                    </div>
+                </div>
+
+                <!-- Live-Statistikleiste & Fortschritt / Countdown -->
+                <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="grid grid-cols-4 gap-3 sm:gap-6">
+                        <div>
+                            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">WPM</div>
+                            <div id="stat-wpm" class="text-lg sm:text-xl font-bold font-mono">0</div>
+                        </div>
+                        <div>
+                            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">APM</div>
+                            <div id="stat-cpm" class="text-lg sm:text-xl font-bold font-mono">0</div>
+                        </div>
+                        <div>
+                            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Genauigkeit</div>
+                            <div id="stat-acc" class="text-lg sm:text-xl font-bold font-mono text-emerald-600 dark:text-emerald-400">100%</div>
+                        </div>
+                        <div>
+                            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Fehler</div>
+                            <div id="stat-errors" class="text-lg sm:text-xl font-bold font-mono text-rose-500">0</div>
+                        </div>
+                    </div>
+
+                    <!-- Standard-Fortschrittsbalken (bei normalen Übungen) -->
+                    <div id="normal-progress-box" class="flex-1 max-w-sm w-full">
+                        <div class="flex justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
+                            <span>Fortschritt</span>
+                            <span id="stat-progress-text" class="font-mono font-semibold">0%</span>
+                        </div>
+                        <div class="h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                            <div id="stat-progress-bar" class="h-full bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full transition-all duration-150" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Countdown-Box (bei Zeit-Sprint Übung 6) -->
+                    <div id="timed-countdown-box" class="hidden flex-1 max-w-sm w-full">
+                        <div class="flex items-center justify-between mb-1">
+                            <span id="countdown-status-label" class="text-xs font-semibold text-amber-600 dark:text-amber-400">⏱️ Startet beim ersten Tastendruck</span>
+                            <span id="countdown-timer-text" class="text-xl font-extrabold font-mono text-blue-600 dark:text-blue-400">0:30</span>
+                        </div>
+                        <div class="h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                            <div id="countdown-bar" class="h-full bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full transition-all duration-200" style="width: 100%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TIPP-BEREICH -->
+            <div id="typing-card" class="relative bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm cursor-text" onclick="focusTypingArea()">
+                <!-- Fokus-Hinweis -->
+                <div id="blur-overlay" class="hidden absolute inset-0 z-20 bg-white/80 dark:bg-slate-900/80 backdrop-blur-[2px] rounded-2xl flex flex-col items-center justify-center gap-2 text-center p-4">
+                    <div class="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5" />
+                        </svg>
+                    </div>
+                    <p class="font-semibold">Klicke hier, um weiterzutippen</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Deine Tastatureingaben werden sofort erfasst.</p>
+                </div>
+
+                <!-- Verstecktes Input-Feld für Touch-Geräte -->
+                <input id="mobile-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="opacity-0 absolute w-0 h-0 pointer-events-none" aria-hidden="true">
+
+                <!-- Textfeld mit sanftem Auto-Scroll -->
+                <div id="text-display" class="font-mono text-2xl sm:text-[1.7rem] leading-[2.2] tracking-wide select-none max-h-40 overflow-y-auto pr-2 break-words">
+                    <!-- Zeichen per JS -->
+                </div>
+
+                <!-- Finger-Hinweis unter dem Textfeld -->
+                <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                    <div id="next-finger-hint" class="flex items-center gap-2 font-medium">
+                        <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+                        <span>Nächster Finger: <strong>Linker Zeigefinger → F</strong></span>
+                    </div>
+                    <div class="hidden sm:flex items-center gap-3 text-slate-400">
+                        <span><kbd class="px-1.5 py-0.5 bg-slate-100 dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700 font-mono text-[10px]">ESC</kbd> Neustart</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- INTERAKTIVE QWERTZ-TASTATUR & HANDFÜHRUNG -->
+            <div id="keyboard-section" class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5 show-finger-colors">
+                <!-- Tastatur -->
+                <div id="keyboard-wrapper" class="overflow-x-auto pb-1">
+                    <div id="keyboard-container" class="min-w-[640px] max-w-4xl mx-auto flex flex-col gap-1.5 select-none">
+                        <!-- Dynamisch -->
+                    </div>
+                </div>
+
+                <!-- SVG-Hände -->
+                <div id="hands-container" class="pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-col items-center">
+                    <div class="flex items-center justify-center gap-8 sm:gap-16 w-full max-w-2xl">
+                        <!-- Linke Hand -->
+                        <svg viewBox="0 0 180 135" class="w-36 sm:w-44 h-auto overflow-visible">
+                            <path d="M35,75 C35,62 45,58 60,58 L112,58 C126,58 134,68 134,82 L134,112 C134,124 122,130 105,130 L62,130 C45,130 35,120 35,105 Z" class="fill-slate-100 dark:fill-slate-800 stroke-slate-300 dark:stroke-slate-700" stroke-width="2" />
+                            <rect id="hand-l-pinky" x="34" y="28" width="17" height="44" rx="8.5" class="svg-finger fill-slate-200 dark:fill-slate-700 stroke-slate-300 dark:stroke-slate-600" stroke-width="2" />
+                            <rect id="hand-l-ring" x="56" y="14" width="18" height="54" rx="9" class="svg-finger fill-slate-200 dark:fill-slate-700 stroke-slate-300 dark:stroke-slate-600" stroke-width="2" />
+                            <rect id="hand-l-middle" x="79" y="8" width="19" height="60" rx="9.5" class="svg-finger fill-slate-200 dark:fill-slate-700 stroke-slate-300 dark:stroke-slate-600" stroke-width="2" />
+                            <rect id="hand-l-index" x="103" y="16" width="19" height="52" rx="9.5" class="svg-finger fill-slate-200 dark:fill-slate-700 stroke-slate-300 dark:stroke-slate-600" stroke-width="2" />
+                            <rect id="hand-l-thumb" x="128" y="64" width="20" height="44" rx="10" transform="rotate(32 138 86)" class="svg-finger fill-slate-200 dark:fill-slate-700 stroke-slate-300 dark:stroke-slate-600" stroke-width="2" />
+                            <text x="84" y="112" text-anchor="middle" class="fill-slate-400 dark:fill-slate-500 text-[10px] font-semibold uppercase tracking-widest">Links</text>
+                        </svg>
+
+                        <!-- Rechte Hand -->
+                        <svg viewBox="0 0 180 135" class="w-36 sm:w-44 h-auto overflow-visible">
+                            <path d="M46,82 C46,68 54,58 68,58 L120,58 C135,58 145,62 145,75 L145,105 C145,120 135,130 118,130 L75,130 C58,130 46,124 46,112 Z" class="fill-slate-100 dark:fill-slate-800 stroke-slate-300 dark:stroke-slate-700" stroke-width="2" />
+                            <rect id="hand-r-thumb" x="32" y="64" width="20" height="44" rx="10" transform="rotate(-32 42 86)" class="svg-finger fill-slate-200 dark:fill-slate-700 stroke-slate-300 dark:stroke-slate-600" stroke-width="2" />
+                            <rect id="hand-r-index" x="58" y="16" width="19" height="52" rx="9.5" class="svg-finger fill-slate-200 dark:fill-slate-700 stroke-slate-300 dark:stroke-slate-600" stroke-width="2" />
+                            <rect id="hand-r-middle" x="82" y="8" width="19" height="60" rx="9.5" class="svg-finger fill-slate-200 dark:fill-slate-700 stroke-slate-300 dark:stroke-slate-600" stroke-width="2" />
+                            <rect id="hand-r-ring" x="106" y="14" width="18" height="54" rx="9" class="svg-finger fill-slate-200 dark:fill-slate-700 stroke-slate-300 dark:stroke-slate-600" stroke-width="2" />
+                            <rect id="hand-r-pinky" x="129" y="28" width="17" height="44" rx="8.5" class="svg-finger fill-slate-200 dark:fill-slate-700 stroke-slate-300 dark:stroke-slate-600" stroke-width="2" />
+                            <text x="96" y="112" text-anchor="middle" class="fill-slate-400 dark:fill-slate-500 text-[10px] font-semibold uppercase tracking-widest">Rechts</text>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ================= AUSWERTUNGS-MODAL ================= -->
+    <div id="result-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-5">
+            <div class="text-center space-y-2">
+                <div id="modal-new-best" class="hidden inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">
+                    🏆 Neue Bestleistung!
+                </div>
+                <div id="modal-stars" class="flex items-center justify-center gap-2 text-4xl"></div>
+                <h3 id="modal-title" class="text-2xl font-extrabold tracking-tight">Stark gemacht!</h3>
+                <p id="modal-subtitle" class="text-sm text-slate-500 dark:text-slate-400"></p>
+            </div>
+
+            <!-- Kennzahlen -->
+            <div class="grid grid-cols-3 gap-3">
+                <div class="bg-slate-50 dark:bg-slate-800/70 rounded-2xl p-3 text-center border border-slate-100 dark:border-slate-700/70">
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">WPM</div>
+                    <div id="modal-wpm" class="text-2xl font-bold font-mono text-blue-600 dark:text-blue-400 mt-0.5">0</div>
+                </div>
+                <div class="bg-slate-50 dark:bg-slate-800/70 rounded-2xl p-3 text-center border border-slate-100 dark:border-slate-700/70">
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Genauigkeit</div>
+                    <div id="modal-acc" class="text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">100%</div>
+                </div>
+                <div class="bg-slate-50 dark:bg-slate-800/70 rounded-2xl p-3 text-center border border-slate-100 dark:border-slate-700/70">
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">APM</div>
+                    <div id="modal-cpm" class="text-2xl font-bold font-mono text-indigo-600 dark:text-indigo-400 mt-0.5">0</div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-center gap-6 text-xs text-slate-500 dark:text-slate-400">
+                <span>Getippte Zeichen: <strong id="modal-chars" class="text-slate-800 dark:text-slate-200 font-mono">0</strong></span>
+                <span>Fehler: <strong id="modal-errors" class="text-rose-500 font-mono">0</strong></span>
+            </div>
+
+            <!-- Problem-Tasten-Analyse -->
+            <div id="modal-problem-keys-box" class="bg-rose-50/70 dark:bg-rose-950/30 rounded-2xl p-4 border border-rose-200/60 dark:border-rose-900/50">
+                <div class="text-xs font-semibold text-rose-700 dark:text-rose-300 mb-2">Problem-Tasten-Analyse:</div>
+                <div id="modal-problem-keys" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <!-- Aktionen -->
+            <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+                <button onclick="goOverviewFromModal()" class="py-2.5 px-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold text-sm transition-colors">
+                    Übersicht
+                </button>
+                <button onclick="retryFromModal()" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold text-sm transition-colors">
+                    Wiederholen
+                </button>
+                <button id="modal-next-btn" onclick="nextFromModal()" class="flex-1 py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-sm shadow-blue-600/20 transition-colors">
+                    Nächste Übung →
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= RESET-BESTÄTIGUNGS-MODAL ================= -->
+    <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-sm w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
+            <h3 class="text-lg font-bold">Fortschritt wirklich zurücksetzen?</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400">
+                Alle gespeicherten Sterne, Bestleistungen und abgeschlossenen Übungen werden unwiderruflich gelöscht.
+            </p>
+            <div class="flex gap-3 pt-2">
+                <button onclick="closeResetModal()" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold text-sm transition-colors">
+                    Abbrechen
+                </button>
+                <button onclick="confirmResetProgress()" class="flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm transition-colors">
+                    Zurücksetzen
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= JAVASCRIPT LOGIK ================= -->
+    <script>
+        /* =========================================================
+           1. LEHRPLAN: 12 LEKTIONEN À 6 ÜBUNGEN = 72 ÜBUNGEN
+           ========================================================= */
+        const EXERCISE_TYPES = [
+            "Einführung",
+            "Muster & Koordination",
+            "Wort-Training",
+            "Fluss & Sätze",
+            "Ausdauer-Übung",
+            "Zeit-Sprint"
+        ];
+
+        const LESSONS = [
+            {
+                id: 1,
+                title: "Anker-Tasten",
+                keysLabel: "F, J, Leertaste",
+                intro: "Lege den linken Zeigefinger auf F und den rechten Zeigefinger auf J (fühlbare Markierung). Beide Daumen ruhen locker über der Leertaste.",
+                targetWpm: 15,
+                sprintSeconds: 30,
+                exercises: [
+                    { text: "fff jjj fff jjj fjf jfj fff jjj fj fj jf jf fff jjj fjf jfj" },
+                    { text: "fjfj jfjf ffjj jjff f j f j fjf jfj ffj jjf fff jjj fjfj jfjf" },
+                    { text: "fj jf ffj jjf fjj jff fjf jfj ffjj jjff fjfj jfjf fff jjj" },
+                    { text: "fff jjj fjf jfj ffjj jjff fj fj jf jf fff jjj fjfj jfjf ff jj f j" },
+                    { text: "fff jjj fff jjj fjf jfj ffjj jjff fjfj jfjf ffj jjf fjj jff f j f j fff jjj fjf jfj ffjj jjff fjfj jfjf fff jjj" },
+                    { timed: true, seconds: 30, pool: ["fff", "jjj", "fjf", "jfj", "ffjj", "jjff", "fjfj", "jfjf", "ffj", "jjf", "fjj", "jff", "fj", "jf"] }
+                ]
+            },
+            {
+                id: 2,
+                title: "Grundreihe komplett",
+                keysLabel: "A, S, D, F, G, H, J, K, L, Ö",
+                intro: "Alle acht Finger ruhen auf A S D F und J K L Ö. Für G und H strecken sich die Zeigefinger zur Mitte und kehren sofort zurück.",
+                targetWpm: 18,
+                sprintSeconds: 30,
+                exercises: [
+                    { text: "aaa sss ddd fff jjj kkk lll ööö asdf jklö fgf jhj asdfg ölkjh" },
+                    { text: "asdf fdsa jklö ölkj fgf jhj gh hg das als fall glas hals saal" },
+                    { text: "das glas saft fass hals schaf jagd lag gas fall saal hallo kahl" },
+                    { text: "hallo das glas hat saft als jakob das fass sah lacht das schaf" },
+                    { text: "das glas hat saft das fass lag da hallo jakob das schaf sah das glas als der hals kahl lag das fass hat saft hallo saal glas hals fall" },
+                    { timed: true, seconds: 30, pool: ["das", "glas", "saft", "fass", "hallo", "hals", "saal", "fall", "als", "lag", "gas", "jagd", "kahl", "asdf", "jklö", "fgh", "jhg"] }
+                ]
+            },
+            {
+                id: 3,
+                title: "Oberreihe I – Zeige- & Mittelfinger",
+                keysLabel: "E, I, R, U, T, Z",
+                intro: "Jetzt wandern Zeige- und Mittelfinger nach oben: Links E, R, T – rechts I, U, Z. Nach jedem Anschlag zurück in die Grundstellung!",
+                targetWpm: 22,
+                sprintSeconds: 30,
+                exercises: [
+                    { text: "ded frf ftf kik juj jzj er rt tz ui iz ertr zuiz ded kik frf juj" },
+                    { text: "der die das zeit tier rute gut flut reise leise heiter seite teil" },
+                    { text: "zeit reise feuer teuer leiter ritter gitter teller keller zelt geld" },
+                    { text: "die zeit vergeht heiter der ritter reitet leise durch das tal" },
+                    { text: "heute reist der ritter sehr zeitig los das feuer glüht hell die reise führt über das feld er sieht die tiere und das zelt am fluss" },
+                    { timed: true, seconds: 30, pool: ["zeit", "reise", "ritter", "heute", "feuer", "tier", "teller", "zelt", "leise", "heiter", "seite", "gut", "flut", "geld", "keller", "leiter"] }
+                ]
+            },
+            {
+                id: 4,
+                title: "Oberreihe komplett",
+                keysLabel: "Q, W, O, P",
+                intro: "Ringfinger und kleine Finger greifen nach oben: Q und W links, O und P rechts. Damit beherrschst du die komplette Oberreihe!",
+                targetWpm: 24,
+                sprintSeconds: 30,
+                exercises: [
+                    { text: "aqa sws lol öpö qw op wo po qwert zuiop aqa sws lol öpö wort post" },
+                    { text: "wort post welt wolf kopf topf oper qual quelle wetter wasser pferd" },
+                    { text: "wasser wetter quelle pferd sport pause wolke woche palast pokal" },
+                    { text: "das wetter war heute wunderbar wir sahen wolken und ein pferd am wasser" },
+                    { text: "am wochenende war das wetter sehr klar wir liefen zur quelle im wald dort tranken wir frisches wasser und machten eine lange pause am see" },
+                    { timed: true, seconds: 30, pool: ["wetter", "wasser", "quelle", "pferd", "sport", "pause", "wolke", "woche", "post", "wort", "kopf", "topf", "welt", "wolf", "oper", "pokal"] }
+                ]
+            },
+            {
+                id: 5,
+                title: "Unterreihe I – Zeige- & Mittelfinger",
+                keysLabel: "V, B, N, M, C, Komma",
+                intro: "Nun geht es eine Reihe nach unten: Links C, V, B – rechts N, M und das Komma (rechter Mittelfinger).",
+                targetWpm: 26,
+                sprintSeconds: 45,
+                exercises: [
+                    { text: "dcd fvf fbf jnj jmj k,k vb nm cv bn, fvf jnj dcd k,k fbf jmj" },
+                    { text: "buch, vogel, baum, name, mann, sonne, mond, blume, dach, woche, nacht" },
+                    { text: "viele bunte blumen, ein alter baum, der blaue vogel, ein gutes buch" },
+                    { text: "am abend scheint der mond, im sommer wärmt die sonne, der vogel singt" },
+                    { text: "wir lesen ein spannendes buch, trinken warmen tee und schauen aus dem fenster, wo viele bunte vögel über den großen baum im garten fliegen" },
+                    { timed: true, seconds: 45, pool: ["buch,", "vogel,", "baum,", "name,", "sonne,", "mond,", "blume,", "nacht,", "abend,", "garten,", "bunt,", "warm,", "viele", "lesen", "singen", "fliegen"] }
+                ]
+            },
+            {
+                id: 6,
+                title: "Unterreihe komplett",
+                keysLabel: "Y, X, Punkt, Bindestrich",
+                intro: "Die äußeren Finger greifen nach unten: Y (links klein), X (links Ring), Punkt (rechts Ring) und Bindestrich (rechts klein).",
+                targetWpm: 28,
+                sprintSeconds: 45,
+                exercises: [
+                    { text: "aya sxs l.l ö-ö yx .- xy -. aya sxs l.l ö-ö taxi. yoga. hin- und her." },
+                    { text: "taxi. yoga. box. text. extra. praxis. nord-süd. ost-west. ein- und aus." },
+                    { text: "das taxi fährt zum yoga. der text ist extra kurz. wir gehen hin- und her." },
+                    { text: "in der praxis liegt ein neuer text. das taxi wartet vor dem haus am eck." },
+                    { text: "jeden tag üben wir den text in der praxis. das macht spaß und bringt ruhe. der weg führt von nord-süd nach ost-west. am ende sitzen wir entspannt beim yoga." },
+                    { timed: true, seconds: 45, pool: ["taxi.", "yoga.", "text.", "extra.", "praxis.", "nord-süd.", "ost-west.", "hin-", "her.", "box.", "kurz.", "ruhe.", "haus.", "weg.", "tag.", "neu."] }
+                ]
+            },
+            {
+                id: 7,
+                title: "Deutsche Umlaute & ß",
+                keysLabel: "Ä, Ö, Ü, ß",
+                intro: "Der rechte kleine Finger ist hier besonders gefordert: Er bedient Ä, Ö, Ü und das ß ganz oben rechts.",
+                targetWpm: 28,
+                sprintSeconds: 45,
+                exercises: [
+                    { text: "äää ööö üüü ßßß äöü öäü üßä ßäö öä öü öß äß üß ßß äöü" },
+                    { text: "straße, größe, füße, süß, weiß, heiß, bäume, träume, häuser, früchte" },
+                    { text: "schöne bäume, grüne wiesen, große flüsse, weiße wolken, süße äpfel." },
+                    { text: "für die prüfung übt jürgen täglich mit großer mühe und viel spaß." },
+                    { text: "über die große straße laufen viele füße. im garten stehen schöne bäume mit süßen früchten. die sonne scheint heiß und färbt die wolken weiß." },
+                    { timed: true, seconds: 45, pool: ["straße,", "größe,", "füße,", "süß,", "weiß,", "heiß,", "bäume,", "träume,", "häuser,", "früchte,", "schöne", "grüne", "große", "prüfung", "täglich", "spaß."] }
+                ]
+            },
+            {
+                id: 8,
+                title: "Groß- & Kleinschreibung",
+                keysLabel: "Shift links & rechts",
+                intro: "Goldene Regel: Drücke immer die Shift-Taste der GEGENÜBERLIEGENDEN Hand! Der rote Finger zeigt dir exakt die richtige Shift-Taste.",
+                targetWpm: 30,
+                sprintSeconds: 45,
+                exercises: [
+                    { text: "Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Qq Rr Ss Tt Uu Vv Ww Xx Yy Zz" },
+                    { text: "Berlin, München, Hamburg, Köln, Frankfurt, Dresden, Leipzig, Stuttgart." },
+                    { text: "Anna, Lukas, Sophie, Jonas, Clara, Paul, Marie, Felix, Emma, Leon." },
+                    { text: "Heute ist ein wunderbarer Tag, um das Blindschreiben konzentriert zu üben." },
+                    { text: "Am Montag fahren Anna und Lukas mit dem Zug von München nach Hamburg. Unterwegs lesen sie ein Buch, trinken Kaffee und genießen die Aussicht auf grüne Felder." },
+                    { timed: true, seconds: 45, pool: ["Berlin,", "München,", "Hamburg,", "Köln,", "Frankfurt,", "Heute", "Morgen", "Sonne,", "Regen,", "Freude,", "Arbeit,", "Schule,", "Musik,", "Sommer,", "Winter."] }
+                ]
+            },
+            {
+                id: 9,
+                title: "Satzzeichen & Struktur",
+                keysLabel: ". , ! ? : ; -",
+                intro: "Satzzeichen geben Texten Rhythmus und Klarheit. Achte bei !, ?, : und ; auf die korrekte gegenüberliegende Shift-Taste.",
+                targetWpm: 32,
+                sprintSeconds: 60,
+                exercises: [
+                    { text: "a. b, c! d? e: f; g- . , ! ? : ; - hallo! wie? gut: ja; los!" },
+                    { text: "Wie geht es dir? Sehr gut! Was machen wir heute: Kino, Sport oder Park?" },
+                    { text: "Achtung! Bitte langsam fahren; die Straße ist nass. Alles klar? Jawohl!" },
+                    { text: "Merke dir eines: Genauigkeit geht vor Tempo! Bist du bereit? Dann los!" },
+                    { text: "Guten Tag! Haben Sie kurz Zeit? Ich habe eine wichtige Frage: Wann beginnt der Kurs morgen? Um neun Uhr; bitte bringen Sie gute Laune mit!" },
+                    { timed: true, seconds: 60, pool: ["Hallo!", "Wie?", "Wann?", "Warum?", "Super!", "Achtung!", "Merke:", "Genau;", "Fertig!", "Weiter:", "Klar?", "Jawohl!", "Schritt-für-Schritt.", "Ruhe,"] }
+                ]
+            },
+            {
+                id: 10,
+                title: "Zahlenreihe",
+                keysLabel: "1, 2, 3, 4, 5, 6, 7, 8, 9, 0",
+                intro: "Die oberste Reihe für Zahlen! Greife gezielt von der Grundstellung nach oben und kehre danach sofort wieder auf F und J zurück.",
+                targetWpm: 32,
+                sprintSeconds: 60,
+                exercises: [
+                    { text: "11 22 33 44 55 66 77 88 99 00 12345 67890 10 29 38 47 56" },
+                    { text: "15.05.2026 08:30 14:45 19:00 100 250 500 1024 2048 9876" },
+                    { text: "Gleis 4, Wagen 12, Platz 68. Der Zug fährt um 09:15 Uhr pünktlich ab." },
+                    { text: "Wir bestellen 3 Bücher, 12 Stifte, 5 Hefte und 20 Ordner für 148 Euro." },
+                    { text: "Am 24. Dezember 2026 treffen sich 18 Freunde um 17:30 Uhr in der Hauptstraße 42. Die Telefonnummer lautet 089-123456 und der Code ist 7904." },
+                    { timed: true, seconds: 60, pool: ["123", "456", "789", "2026", "09:30", "14:15", "18:45", "100", "250", "500", "42", "89", "365", "1024", "75", "19"] }
+                ]
+            },
+            {
+                id: 11,
+                title: "Flüssige Praxis-Texte",
+                keysLabel: "Alltag, Beruf, sch, ch, ung",
+                intro: "Typische deutsche Silben wie sch, ch, ung und lich im echten Schreibfluss – ideal für E-Mails, Protokolle und den Alltag.",
+                targetWpm: 36,
+                sprintSeconds: 60,
+                exercises: [
+                    { text: "schreiben, sprechen, machen, lachen, Übung, Planung, Lösung, freundlich, täglich." },
+                    { text: "Sehr geehrte Damen und Herren, vielen Dank für Ihre schnelle Rückmeldung!" },
+                    { text: "Die Besprechung beginnt pünktlich um 10:00 Uhr im Konferenzraum im 3. Stock." },
+                    { text: "Mit freundlichen Grüßen sende ich Ihnen die aktuelle Planung als Übersicht zu." },
+                    { text: "Wer regelmäßig übt, merkt schon nach kurzer Zeit eine deutliche Steigerung. Die Finger finden alle Buchstaben ganz automatisch, sodass man sich voll auf den Inhalt konzentrieren kann." },
+                    { timed: true, seconds: 60, pool: ["Sehr", "geehrte", "vielen", "Dank", "Rückmeldung,", "Besprechung", "Planung", "Lösung", "freundlich", "täglich", "Übung", "automatisch", "Inhalt", "schreiben", "schnell", "pünktlich."] }
+                ]
+            },
+            {
+                id: 12,
+                title: "Meisterprüfung",
+                keysLabel: "Alle Tasten · 60s-Meister-Sprint",
+                intro: "Das große Finale! Beweise deine Sicherheit bei anspruchsvollen deutschen Texten und meistere den abschließenden 60-Sekunden-Sprint.",
+                targetWpm: 45,
+                sprintSeconds: 60,
+                exercises: [
+                    { text: "Übung macht den Meister: Wer täglich zehn Minuten konzentriert tippt, schreibt schon bald völlig mühelos und ohne auf die Tastatur zu schauen." },
+                    { text: "Die deutsche QWERTZ-Tastatur bietet mit Ä, Ö, Ü und ß besondere Herausforderungen, die du dank sauberer Grundstellung nun souverän beherrschst!" },
+                    { text: "Am 15. Oktober 2026 um 14:30 Uhr beginnt die große Abschlussprüfung: 10 Finger, 100 % Fokus und ein gleichmäßiger, entspannter Rhythmus." },
+                    { text: "Schnelligkeit entsteht nicht durch Hektik, sondern durch Präzision. Wer sauber und locker tippt, erreicht ganz automatisch hohe Geschwindigkeiten." },
+                    { text: "Herzlichen Glückwunsch zu deinem bisherigen Weg! Vom allerersten F und J bis hin zu komplexen Sätzen mit Zahlen, Umlauten und Satzzeichen hast du jede einzelne Taste systematisch erlernt. Halte deine Hände entspannt, atme ruhig und genieße das Gefühl, Gedanken direkt in Text zu verwandeln." },
+                    { timed: true, seconds: 60, pool: ["Meisterprüfung:", "Präzision,", "Rhythmus!", "10-Finger-System", "QWERTZ-Tastatur", "Geschwindigkeit", "Genauigkeit", "Konzentration", "mühelos", "entspannt", "automatisch", "Gedanken", "Erfolg!", "2026", "100%"] }
+                ]
+            }
+        ];
+
+        /* =========================================================
+           2. QWERTZ-TASTATUR & FINGER-MAPPING
+           ========================================================= */
+        const KEYBOARD_ROWS = [
+            [
+                { id: '^', label: '^', shiftLabel: '°', finger: 'l-pinky', width: 1 },
+                { id: '1', label: '1', shiftLabel: '!', finger: 'l-pinky', width: 1 },
+                { id: '2', label: '2', shiftLabel: '"', finger: 'l-ring', width: 1 },
+                { id: '3', label: '3', shiftLabel: '§', finger: 'l-middle', width: 1 },
+                { id: '4', label: '4', shiftLabel: '$', finger: 'l-index', width: 1 },
+                { id: '5', label: '5', shiftLabel: '%', finger: 'l-index', width: 1 },
+                { id: '6', label: '6', shiftLabel: '&', finger: 'r-index', width: 1 },
+                { id: '7', label: '7', shiftLabel: '/', finger: 'r-index', width: 1 },
+                { id: '8', label: '8', shiftLabel: '(', finger: 'r-middle', width: 1 },
+                { id: '9', label: '9', shiftLabel: ')', finger: 'r-ring', width: 1 },
+                { id: '0', label: '0', shiftLabel: '=', finger: 'r-pinky', width: 1 },
+                { id: 'ß', label: 'ß', shiftLabel: '?', finger: 'r-pinky', width: 1 },
+                { id: '´', label: '´', shiftLabel: '`', finger: 'r-pinky', width: 1 },
+                { id: 'Backspace', label: '⌫', finger: 'r-pinky', width: 2, isSpecial: true }
+            ],
+            [
+                { id: 'Tab', label: 'Tab', finger: 'l-pinky', width: 1.5, isSpecial: true },
+                { id: 'q', label: 'Q', finger: 'l-pinky', width: 1 },
+                { id: 'w', label: 'W', finger: 'l-ring', width: 1 },
+                { id: 'e', label: 'E', finger: 'l-middle', width: 1 },
+                { id: 'r', label: 'R', finger: 'l-index', width: 1 },
+                { id: 't', label: 'T', finger: 'l-index', width: 1 },
+                { id: 'z', label: 'Z', finger: 'r-index', width: 1 },
+                { id: 'u', label: 'U', finger: 'r-index', width: 1 },
+                { id: 'i', label: 'I', finger: 'r-middle', width: 1 },
+                { id: 'o', label: 'O', finger: 'r-ring', width: 1 },
+                { id: 'p', label: 'P', finger: 'r-pinky', width: 1 },
+                { id: 'ü', label: 'Ü', finger: 'r-pinky', width: 1 },
+                { id: '+', label: '+', shiftLabel: '*', finger: 'r-pinky', width: 1 },
+                { id: 'Enter', label: '↵', finger: 'r-pinky', width: 1.5, isSpecial: true }
+            ],
+            [
+                { id: 'CapsLock', label: 'Caps', finger: 'l-pinky', width: 1.8, isSpecial: true },
+                { id: 'a', label: 'A', finger: 'l-pinky', width: 1 },
+                { id: 's', label: 'S', finger: 'l-ring', width: 1 },
+                { id: 'd', label: 'D', finger: 'l-middle', width: 1 },
+                { id: 'f', label: 'F', finger: 'l-index', width: 1, homing: true },
+                { id: 'g', label: 'G', finger: 'l-index', width: 1 },
+                { id: 'h', label: 'H', finger: 'r-index', width: 1 },
+                { id: 'j', label: 'J', finger: 'r-index', width: 1, homing: true },
+                { id: 'k', label: 'K', finger: 'r-middle', width: 1 },
+                { id: 'l', label: 'L', finger: 'r-ring', width: 1 },
+                { id: 'ö', label: 'Ö', finger: 'r-pinky', width: 1 },
+                { id: 'ä', label: 'Ä', finger: 'r-pinky', width: 1 },
+                { id: '#', label: '#', shiftLabel: "'", finger: 'r-pinky', width: 1 },
+                { id: 'Enter2', label: '', finger: 'r-pinky', width: 1.2, isSpecial: true, hiddenLabel: true }
+            ],
+            [
+                { id: 'ShiftLeft', label: '⇧ Shift', finger: 'l-pinky', width: 1.4, isSpecial: true },
+                { id: '<', label: '<', shiftLabel: '>', finger: 'l-pinky', width: 1 },
+                { id: 'y', label: 'Y', finger: 'l-pinky', width: 1 },
+                { id: 'x', label: 'X', finger: 'l-ring', width: 1 },
+                { id: 'c', label: 'C', finger: 'l-middle', width: 1 },
+                { id: 'v', label: 'V', finger: 'l-index', width: 1 },
+                { id: 'b', label: 'B', finger: 'l-index', width: 1 },
+                { id: 'n', label: 'N', finger: 'r-index', width: 1 },
+                { id: 'm', label: 'M', finger: 'r-index', width: 1 },
+                { id: ',', label: ',', shiftLabel: ';', finger: 'r-middle', width: 1 },
+                { id: '.', label: '.', shiftLabel: ':', finger: 'r-ring', width: 1 },
+                { id: '-', label: '-', shiftLabel: '_', finger: 'r-pinky', width: 1 },
+                { id: 'ShiftRight', label: 'Shift ⇧', finger: 'r-pinky', width: 2.6, isSpecial: true }
+            ],
+            [
+                { id: 'Space', label: 'Leertaste', finger: 'thumb', width: 7, isSpecial: true }
+            ]
+        ];
+
+        const FINGER_META = {
+            'l-pinky':  { name: 'Linker kleiner Finger', hand: 'left',  color: '#e11d48', svgId: 'hand-l-pinky' },
+            'l-ring':   { name: 'Linker Ringfinger',     hand: 'left',  color: '#d97706', svgId: 'hand-l-ring' },
+            'l-middle': { name: 'Linker Mittelfinger',   hand: 'left',  color: '#059669', svgId: 'hand-l-middle' },
+            'l-index':  { name: 'Linker Zeigefinger',    hand: 'left',  color: '#0284c7', svgId: 'hand-l-index' },
+            'r-index':  { name: 'Rechter Zeigefinger',   hand: 'right', color: '#4f46e5', svgId: 'hand-r-index' },
+            'r-middle': { name: 'Rechter Mittelfinger',  hand: 'right', color: '#059669', svgId: 'hand-r-middle' },
+            'r-ring':   { name: 'Rechter Ringfinger',    hand: 'right', color: '#d97706', svgId: 'hand-r-ring' },
+            'r-pinky':  { name: 'Rechter kleiner Finger',hand: 'right', color: '#e11d48', svgId: 'hand-r-pinky' },
+            'thumb':    { name: 'Daumen (Leertaste)',    hand: 'both',  color: '#2563eb', svgId: 'hand-r-thumb' }
+        };
+
+        const CHAR_MAP = {};
+        function buildCharMap() {
+            KEYBOARD_ROWS.forEach(row => {
+                row.forEach(k => {
+                    if (k.id === 'Space') {
+                        CHAR_MAP[' '] = { keyId: 'Space', finger: 'thumb', shift: null };
+                        return;
+                    }
+                    if (k.isSpecial) return;
+                    const hand = FINGER_META[k.finger].hand;
+                    const oppositeShift = hand === 'left' ? 'right' : 'left';
+                    CHAR_MAP[k.id] = { keyId: k.id, finger: k.finger, shift: null };
+                    if (k.id.length === 1 && k.id !== k.id.toUpperCase()) {
+                        CHAR_MAP[k.id.toUpperCase()] = { keyId: k.id, finger: k.finger, shift: oppositeShift };
+                    }
+                    if (k.shiftLabel) {
+                        CHAR_MAP[k.shiftLabel] = { keyId: k.id, finger: k.finger, shift: oppositeShift };
+                    }
+                });
+            });
+        }
+        buildCharMap();
+
+        /* =========================================================
+           3. STATE & LOCALSTORAGE (72 ÜBUNGEN)
+           ========================================================= */
+        const STORAGE_KEY_PROGRESS = '10finger_progress_v2';
+        const STORAGE_KEY_SETTINGS = '10finger_settings_v2';
+
+        let settings = {
+            theme: 'light',
+            soundEnabled: true,
+            showKeyboard: true,
+            showColors: true,
+            showHands: true,
+            strictMode: true // true = Fehler korrigieren, false = Weitertippen
+        };
+
+        // Format: { "1-0": { stars, bestWpm, bestAcc }, ... }
+        let progress = {};
+
+        let state = {
+            view: 'lessons',
+            lessonId: 1,
+            exerciseIdx: 0,
+            isTimed: false,
+            totalSeconds: 0,
+            remainingSeconds: 0,
+            lastTickSecond: -1,
+            pool: null,
+            text: '',
+            cursor: 0,
+            correctChars: 0,
+            errors: 0,
+            totalKeystrokes: 0,
+            startTime: null,
+            timerInterval: null,
+            errorCountsByChar: {},
+            isFinished: false
+        };
+
+        function loadSavedData() {
+            try {
+                const p = localStorage.getItem(STORAGE_KEY_PROGRESS);
+                if (p) progress = JSON.parse(p);
+                const s = localStorage.getItem(STORAGE_KEY_SETTINGS);
+                if (s) {
+                    settings = { ...settings, ...JSON.parse(s) };
+                } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                    settings.theme = 'dark';
+                }
+            } catch (e) {}
+        }
+
+        function saveProgress() {
+            try { localStorage.setItem(STORAGE_KEY_PROGRESS, JSON.stringify(progress)); } catch (e) {}
+        }
+
+        function saveSettings() {
+            try { localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings)); } catch (e) {}
+        }
+
+        function exKey(lessonId, exIdx) {
+            return `${lessonId}-${exIdx}`;
+        }
+
+        /* =========================================================
+           4. WEB AUDIO API – KLICKS, TICK & ERFOLG
+           ========================================================= */
+        let audioCtx = null;
+        function initAudio() {
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) audioCtx = new AC();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function playSound(type) {
+            if (!settings.soundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+                const now = audioCtx.currentTime;
+
+                if (type === 'hit') {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(140, now + 0.032);
+                    gain.gain.setValueAtTime(0.07, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
+                    osc.start(now);
+                    osc.stop(now + 0.035);
+                } else if (type === 'miss') {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(155, now);
+                    osc.frequency.exponentialRampToValueAtTime(90, now + 0.1);
+                    gain.gain.setValueAtTime(0.11, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+                    osc.start(now);
+                    osc.stop(now + 0.11);
+                } else if (type === 'tick') {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(880, now);
+                    gain.gain.setValueAtTime(0.05, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+                    osc.start(now);
+                    osc.stop(now + 0.055);
+                } else if (type === 'success') {
+                    [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.type = 'sine';
+                        o.connect(g);
+                        g.connect(audioCtx.destination);
+                        const t = now + idx * 0.075;
+                        o.frequency.setValueAtTime(f, t);
+                        g.gain.setValueAtTime(0.07, t);
+                        g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+                        o.start(t);
+                        o.stop(t + 0.25);
+                    });
+                }
+            } catch (e) {}
+        }
+
+        /* =========================================================
+           5. EINSTELLUNGEN & NAVIGATION
+           ========================================================= */
+        function applySettingsUI() {
+            const html = document.documentElement;
+            if (settings.theme === 'dark') {
+                html.classList.add('dark');
+                document.getElementById('icon-sun').classList.remove('hidden');
+                document.getElementById('icon-moon').classList.add('hidden');
+            } else {
+                html.classList.remove('dark');
+                document.getElementById('icon-sun').classList.add('hidden');
+                document.getElementById('icon-moon').classList.remove('hidden');
+            }
+
+            document.getElementById('icon-sound-on').classList.toggle('hidden', !settings.soundEnabled);
+            document.getElementById('icon-sound-off').classList.toggle('hidden', settings.soundEnabled);
+
+            const kbSection = document.getElementById('keyboard-section');
+            const kbWrapper = document.getElementById('keyboard-wrapper');
+            const handsContainer = document.getElementById('hands-container');
+
+            kbWrapper.classList.toggle('hidden', !settings.showKeyboard);
+            handsContainer.classList.toggle('hidden', !settings.showHands);
+            kbSection.classList.toggle('hidden', !settings.showKeyboard && !settings.showHands);
+            kbSection.classList.toggle('show-finger-colors', settings.showColors);
+
+            // Aktive Button-Zustände
+            const setActiveBtn = (id, active) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.classList.toggle('text-blue-600', active);
+                el.classList.toggle('dark:text-blue-400', active);
+                el.classList.toggle('bg-blue-50', active);
+                el.classList.toggle('dark:bg-blue-950/60', active);
+            };
+            setActiveBtn('btn-toggle-keyboard', settings.showKeyboard);
+            setActiveBtn('btn-toggle-colors', settings.showColors);
+            setActiveBtn('btn-toggle-hands', settings.showHands);
+
+            // Tipp-Modus Button
+            const strictBtn = document.getElementById('btn-toggle-strict');
+            const strictLabel = document.getElementById('strict-label');
+            if (settings.strictMode) {
+                strictLabel.textContent = 'Modus: Korrektur';
+                strictBtn.className = 'hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 text-xs font-semibold transition-colors';
+            } else {
+                strictLabel.textContent = 'Modus: Weiter';
+                strictBtn.className = 'hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold transition-colors';
+            }
+        }
+
+        function toggleTheme() {
+            settings.theme = settings.theme === 'dark' ? 'light' : 'dark';
+            saveSettings();
+            applySettingsUI();
+        }
+
+        function toggleSetting(key) {
+            settings[key] = !settings[key];
+            saveSettings();
+            applySettingsUI();
+        }
+
+        function switchView(viewName) {
+            state.view = viewName;
+            const lessonsView = document.getElementById('view-lessons');
+            const practiceView = document.getElementById('view-practice');
+            const tabLessons = document.getElementById('tab-lessons');
+            const tabPractice = document.getElementById('tab-practice');
+
+            if (viewName === 'lessons') {
+                lessonsView.classList.remove('hidden');
+                practiceView.classList.add('hidden');
+                tabLessons.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition-all';
+                tabPractice.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-all';
+                stopTimer();
+                renderDashboard();
+            } else {
+                lessonsView.classList.add('hidden');
+                practiceView.classList.remove('hidden');
+                tabPractice.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition-all';
+                tabLessons.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-all';
+                if (!state.text) startLesson(state.lessonId, state.exerciseIdx);
+                focusTypingArea();
+            }
+        }
+
+        /* =========================================================
+           6. DASHBOARD & LEKTIONSKARTEN
+           ========================================================= */
+        function renderDashboard() {
+            const grid = document.getElementById('lessons-grid');
+            grid.innerHTML = '';
+
+            let completedEx = 0;
+            let totalStars = 0;
+            let bestWpm = 0;
+            let accSum = 0;
+            let accCount = 0;
+
+            Object.values(progress).forEach(entry => {
+                if (entry && entry.stars > 0) {
+                    completedEx++;
+                    totalStars += entry.stars;
+                    if (entry.bestWpm > bestWpm) bestWpm = entry.bestWpm;
+                    if (typeof entry.bestAcc === 'number') {
+                        accSum += entry.bestAcc;
+                        accCount++;
+                    }
+                }
+            });
+
+            document.getElementById('dash-exercises').textContent = `${completedEx} / ${LESSONS.length * 6}`;
+            document.getElementById('dash-stars').textContent = `${totalStars} / ${LESSONS.length * 18}`;
+            document.getElementById('dash-best-wpm').textContent = `${bestWpm} WPM`;
+            document.getElementById('dash-avg-acc').textContent = accCount > 0 ? `${Math.round(accSum / accCount)}%` : '–';
+
+            // Empfohlene nächste Lektion ermitteln
+            let recommendedId = 1;
+            for (const l of LESSONS) {
+                let doneInLesson = 0;
+                for (let i = 0; i < 6; i++) {
+                    if (progress[exKey(l.id, i)]?.stars > 0) doneInLesson++;
+                }
+                if (doneInLesson < 6) {
+                    recommendedId = l.id;
+                    break;
+                }
+                recommendedId = Math.min(LESSONS.length, l.id + 1);
+            }
+
+            LESSONS.forEach(lesson => {
+                let doneCount = 0;
+                let lessonStars = 0;
+                let sprintDone = false;
+                let nextExIdx = 0;
+
+                for (let i = 0; i < 6; i++) {
+                    const p = progress[exKey(lesson.id, i)];
+                    if (p && p.stars > 0) {
+                        doneCount++;
+                        lessonStars += p.stars;
+                        if (i === 5) sprintDone = true;
+                    } else if (nextExIdx === i) {
+                        // Bleibt auf der ersten offenen Übung
+                    }
+                }
+                // Finde erste offene Übung
+                for (let i = 0; i < 6; i++) {
+                    if (!progress[exKey(lesson.id, i)]?.stars) {
+                        nextExIdx = i;
+                        break;
+                    }
+                }
+
+                const pct = Math.round((doneCount / 6) * 100);
+                const isRec = lesson.id === recommendedId && completedEx < LESSONS.length * 6;
+
+                const card = document.createElement('button');
+                card.onclick = () => {
+                    startLesson(lesson.id, nextExIdx);
+                    switchView('practice');
+                };
+                card.className = `text-left group bg-white dark:bg-slate-900 rounded-2xl p-5 border transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md flex flex-col justify-between gap-4 ${
+                    isRec
+                        ? 'border-blue-400 dark:border-blue-500 ring-2 ring-blue-500/15'
+                        : 'border-slate-200 dark:border-slate-800 hover:border-blue-300 dark:hover:border-blue-700'
+                }`;
+
+                card.innerHTML = `
+                    <div class="space-y-2.5 w-full">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg ${
+                                doneCount === 6
+                                    ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                                    : isRec
+                                        ? 'bg-blue-600 text-white'
+                                        : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+                            }">
+                                Lektion ${lesson.id}${isRec ? ' · Empfohlen' : ''}
+                            </span>
+                            <span class="text-xs font-semibold px-2 py-0.5 rounded-md ${
+                                sprintDone
+                                    ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300'
+                                    : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
+                            }">
+                                ⏱️ ${lesson.sprintSeconds}s
+                            </span>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-base text-slate-800 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">${lesson.title}</h3>
+                            <p class="text-xs font-mono text-slate-500 dark:text-slate-400 mt-1 bg-slate-50 dark:bg-slate-800/70 inline-block px-2 py-0.5 rounded-md border border-slate-100 dark:border-slate-700/70">${lesson.keysLabel}</p>
+                        </div>
+                    </div>
+
+                    <div class="w-full space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="text-slate-500 dark:text-slate-400">${doneCount} / 6 Übungen</span>
+                            <span class="font-semibold text-amber-500">★ ${lessonStars}/18</span>
+                        </div>
+                        <div class="h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                            <div class="h-full ${doneCount === 6 ? 'bg-emerald-500' : 'bg-blue-500'} rounded-full transition-all" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        /* =========================================================
+           7. TASTATUR RENDERN
+           ========================================================= */
+        function encodeKeyId(id) {
+            return id.replace(/[^a-zA-Z0-9_-]/g, c => 'c' + c.charCodeAt(0));
+        }
+
+        function renderKeyboard() {
+            const container = document.getElementById('keyboard-container');
+            container.innerHTML = '';
+            KEYBOARD_ROWS.forEach(row => {
+                const rowEl = document.createElement('div');
+                rowEl.className = 'flex gap-1.5 w-full justify-center';
+                row.forEach(k => {
+                    const keyEl = document.createElement('div');
+                    keyEl.id = `key-${encodeKeyId(k.id)}`;
+                    keyEl.style.flex = `${k.width} 1 0%`;
+                    keyEl.className = `key-cap h-11 sm:h-12 rounded-xl border-b-2 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex flex-col items-center justify-center font-medium shadow-sm finger-${k.finger} ${k.homing ? 'key-homing' : ''}`;
+                    if (k.hiddenLabel) {
+                        keyEl.classList.add('opacity-60');
+                    } else if (k.shiftLabel) {
+                        keyEl.innerHTML = `
+                            <span class="text-[10px] leading-none opacity-65 -mt-0.5">${k.shiftLabel}</span>
+                            <span class="text-sm font-semibold leading-tight">${k.label}</span>
+                        `;
+                    } else {
+                        keyEl.innerHTML = `<span class="${k.isSpecial ? 'text-xs font-semibold' : 'text-sm font-semibold'}">${k.label}</span>`;
+                    }
+                    rowEl.appendChild(keyEl);
+                });
+                container.appendChild(rowEl);
+            });
+        }
+
+        /* =========================================================
+           8. ÜBUNGS-START, STEPPER & ZEIT-SPRINT-GENERATOR
+           ========================================================= */
+        function generateSprintChunk(pool, wordCount = 45) {
+            const words = [];
+            for (let i = 0; i < wordCount; i++) {
+                words.push(pool[Math.floor(Math.random() * pool.length)]);
+            }
+            return words.join(' ');
+        }
+
+        function appendMoreSprintText() {
+            if (!state.isTimed || !state.pool) return;
+            const extra = ' ' + generateSprintChunk(state.pool, 30);
+            const oldLen = state.text.length;
+            state.text += extra;
+
+            const container = document.getElementById('text-display');
+            for (let i = oldLen; i < state.text.length; i++) {
+                container.appendChild(createCharSpan(i, state.text[i]));
+            }
+        }
+
+        function createCharSpan(index, ch) {
+            const span = document.createElement('span');
+            span.id = `char-${index}`;
+            span.textContent = ch === ' ' ? '␣' : ch;
+            span.className = ch === ' '
+                ? 'text-slate-300 dark:text-slate-700 px-0.5 rounded'
+                : 'text-slate-400 dark:text-slate-500 rounded px-[1px]';
+            return span;
+        }
+
+        function renderExerciseStepper(lesson) {
+            const stepper = document.getElementById('exercise-stepper');
+            stepper.innerHTML = '';
+
+            lesson.exercises.forEach((ex, idx) => {
+                const p = progress[exKey(lesson.id, idx)];
+                const isActive = idx === state.exerciseIdx;
+                const isTimed = Boolean(ex.timed);
+
+                const btn = document.createElement('button');
+                btn.onclick = () => startLesson(lesson.id, idx);
+                btn.className = `flex items-center gap-2 px-3 py-2 rounded-xl border text-left transition-all text-xs ${
+                    isActive
+                        ? isTimed
+                            ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-400 dark:border-amber-500 text-amber-900 dark:text-amber-200 shadow-sm ring-1 ring-amber-400/40'
+                            : 'bg-blue-50 dark:bg-blue-950/50 border-blue-400 dark:border-blue-500 text-blue-900 dark:text-blue-200 shadow-sm ring-1 ring-blue-400/40'
+                        : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700/70 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                }`;
+
+                const statusIcon = p && p.stars > 0
+                    ? `<span class="text-amber-500 font-bold">${'★'.repeat(p.stars)}</span>`
+                    : `<span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${isActive ? 'bg-blue-600 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">${idx + 1}</span>`;
+
+                btn.innerHTML = `
+                    ${statusIcon}
+                    <div>
+                        <div class="font-semibold whitespace-nowrap">${isTimed ? '⏱️ ' : ''}${EXERCISE_TYPES[idx]}</div>
+                        ${isTimed ? `<div class="text-[10px] opacity-75">${ex.seconds} Sek. Sprint</div>` : ''}
+                    </div>
+                `;
+                stepper.appendChild(btn);
+            });
+        }
+
+        function startLesson(lessonId, exerciseIdx = 0) {
+            const lesson = LESSONS.find(l => l.id === lessonId) || LESSONS[0];
+            state.lessonId = lesson.id;
+            state.exerciseIdx = exerciseIdx;
+
+            const ex = lesson.exercises[exerciseIdx];
+            state.isTimed = Boolean(ex.timed);
+            state.totalSeconds = ex.timed ? ex.seconds : 0;
+            state.pool = ex.timed ? ex.pool : null;
+
+            document.getElementById('practice-lesson-badge').textContent = `Lektion ${lesson.id}`;
+            document.getElementById('practice-lesson-title').textContent = lesson.title;
+            document.getElementById('practice-lesson-intro').textContent = lesson.intro;
+            document.getElementById('practice-timed-badge').classList.toggle('hidden', !state.isTimed);
+
+            document.getElementById('normal-progress-box').classList.toggle('hidden', state.isTimed);
+            document.getElementById('timed-countdown-box').classList.toggle('hidden', !state.isTimed);
+
+            renderExerciseStepper(lesson);
+            resetCurrentExercise();
+        }
+
+        function resetCurrentExercise() {
+            stopTimer();
+            const lesson = LESSONS.find(l => l.id === state.lessonId);
+            const ex = lesson.exercises[state.exerciseIdx];
+
+            state.text = ex.timed ? generateSprintChunk(ex.pool, 55) : ex.text;
+            state.cursor = 0;
+            state.correctChars = 0;
+            state.errors = 0;
+            state.totalKeystrokes = 0;
+            state.startTime = null;
+            state.remainingSeconds = state.totalSeconds;
+            state.lastTickSecond = -1;
+            state.errorCountsByChar = {};
+            state.isFinished = false;
+
+            document.getElementById('result-modal').classList.add('hidden');
+            renderTextDisplay();
+            updateStatsUI();
+            updateCountdownUI();
+            highlightNextKey();
+            focusTypingArea();
+        }
+
+        function renderTextDisplay() {
+            const container = document.getElementById('text-display');
+            container.innerHTML = '';
+            for (let i = 0; i < state.text.length; i++) {
+                container.appendChild(createCharSpan(i, state.text[i]));
+            }
+            updateCursorVisual();
+        }
+
+        function updateCursorVisual() {
+            const currentEl = document.getElementById(`char-${state.cursor}`);
+            if (currentEl) {
+                currentEl.classList.add('char-current', 'bg-blue-100', 'dark:bg-blue-900/50', 'text-blue-900', 'dark:text-blue-100');
+                currentEl.classList.remove('text-slate-400', 'dark:text-slate-500', 'text-slate-300', 'dark:text-slate-700');
+                currentEl.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+            }
+        }
+
+        function highlightNextKey() {
+            document.querySelectorAll('.key-target, .key-shift-target').forEach(el => {
+                el.classList.remove('key-target', 'key-shift-target');
+            });
+            document.querySelectorAll('.svg-finger').forEach(el => {
+                el.style.fill = '';
+                el.style.stroke = '';
+                el.style.transform = '';
+            });
+
+            if (state.isFinished || state.cursor >= state.text.length) return;
+
+            const nextChar = state.text[state.cursor];
+            const mapping = CHAR_MAP[nextChar];
+            const hintEl = document.getElementById('next-finger-hint');
+            const displayChar = nextChar === ' ' ? 'Leertaste' : nextChar;
+
+            if (!mapping) {
+                hintEl.innerHTML = `<span>Nächstes Zeichen: <strong>${displayChar}</strong></span>`;
+                return;
+            }
+
+            const targetKeyEl = document.getElementById(`key-${encodeKeyId(mapping.keyId)}`);
+            if (targetKeyEl) targetKeyEl.classList.add('key-target');
+
+            const fMeta = FINGER_META[mapping.finger];
+            if (fMeta) {
+                if (mapping.finger === 'thumb') {
+                    ['hand-l-thumb', 'hand-r-thumb'].forEach(id => {
+                        const el = document.getElementById(id);
+                        if (el) { el.style.fill = fMeta.color; el.style.stroke = fMeta.color; }
+                    });
+                } else {
+                    const fingerEl = document.getElementById(fMeta.svgId);
+                    if (fingerEl) {
+                        fingerEl.style.fill = fMeta.color;
+                        fingerEl.style.stroke = fMeta.color;
+                        fingerEl.style.transform = 'translateY(-3px)';
+                    }
+                }
+            }
+
+            let shiftHint = '';
+            if (mapping.shift === 'left') {
+                document.getElementById(`key-${encodeKeyId('ShiftLeft')}`)?.classList.add('key-shift-target');
+                const sf = document.getElementById('hand-l-pinky');
+                if (sf) { sf.style.fill = '#e11d48'; sf.style.stroke = '#be123c'; sf.style.transform = 'translateY(-3px)'; }
+                shiftHint = ' + <span class="text-rose-600 dark:text-rose-400 font-semibold">Linke Shift</span>';
+            } else if (mapping.shift === 'right') {
+                document.getElementById(`key-${encodeKeyId('ShiftRight')}`)?.classList.add('key-shift-target');
+                const sf = document.getElementById('hand-r-pinky');
+                if (sf) { sf.style.fill = '#e11d48'; sf.style.stroke = '#be123c'; sf.style.transform = 'translateY(-3px)'; }
+                shiftHint = ' + <span class="text-rose-600 dark:text-rose-400 font-semibold">Rechte Shift</span>';
+            }
+
+            hintEl.innerHTML = `
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${fMeta ? fMeta.color : '#2563eb'}"></span>
+                <span><strong class="text-slate-800 dark:text-slate-100">${fMeta ? fMeta.name : ''}</strong> → <strong class="font-mono text-blue-600 dark:text-blue-400">${displayChar}</strong>${shiftHint}</span>
+            `;
+        }
+
+        function flashKey(keyChar, isHit) {
+            const mapping = CHAR_MAP[keyChar] || CHAR_MAP[keyChar.toLowerCase()];
+            if (!mapping) return;
+            const el = document.getElementById(`key-${encodeKeyId(mapping.keyId)}`);
+            if (!el) return;
+            const cls = isHit ? 'key-hit' : 'key-miss';
+            el.classList.add(cls);
+            setTimeout(() => el.classList.remove(cls), 150);
+        }
+
+        /* =========================================================
+           9. EINGABE-VERARBEITUNG & COUNTDOWN-TIMER
+           ========================================================= */
+        function handleKeyInput(e) {
+            if (state.view !== 'practice' || state.isFinished) return;
+
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                resetCurrentExercise();
+                return;
+            }
+
+            if (e.ctrlKey || e.altKey || e.metaKey) return;
+            if (['Shift', 'CapsLock', 'Tab', 'Alt', 'Control', 'Meta', 'Dead', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+                return;
+            }
+
+            if (e.key === ' ') e.preventDefault();
+            if (e.key.length !== 1) return;
+
+            // Timer beim ersten Tastendruck starten
+            if (!state.startTime) {
+                state.startTime = Date.now();
+                startTimer();
+            }
+
+            const expectedChar = state.text[state.cursor];
+            const charEl = document.getElementById(`char-${state.cursor}`);
+            state.totalKeystrokes++;
+
+            if (e.key === expectedChar) {
+                playSound('hit');
+                flashKey(e.key, true);
+                state.correctChars++;
+
+                if (charEl) {
+                    charEl.classList.remove('char-current', 'bg-blue-100', 'dark:bg-blue-900/50', 'text-blue-900', 'dark:text-blue-100', 'bg-rose-100', 'dark:bg-rose-900/50', 'text-rose-600', 'dark:text-rose-300');
+                    charEl.classList.add('text-emerald-600', 'dark:text-emerald-400');
+                }
+                advanceCursor();
+            } else {
+                playSound('miss');
+                flashKey(e.key, false);
+                state.errors++;
+
+                const displayKey = expectedChar === ' ' ? 'Leertaste' : expectedChar;
+                state.errorCountsByChar[displayKey] = (state.errorCountsByChar[displayKey] || 0) + 1;
+
+                if (charEl) {
+                    charEl.classList.add('bg-rose-100', 'dark:bg-rose-900/50', 'text-rose-600', 'dark:text-rose-300');
+                }
+
+                const card = document.getElementById('typing-card');
+                card.classList.remove('animate-shake');
+                void card.offsetWidth;
+                card.classList.add('animate-shake');
+
+                // Im Modus "Weitertippen" trotz Fehler vorrücken
+                if (!settings.strictMode) {
+                    if (charEl) {
+                        charEl.classList.remove('char-current', 'bg-blue-100', 'dark:bg-blue-900/50', 'text-blue-900', 'dark:text-blue-100');
+                    }
+                    advanceCursor();
+                }
+            }
+
+            updateStatsUI();
+        }
+
+        function advanceCursor() {
+            state.cursor++;
+
+            // Im Zeit-Sprint nahtlos Text nachladen, wenn Ende naht
+            if (state.isTimed && state.text.length - state.cursor < 60) {
+                appendMoreSprintText();
+            }
+
+            if (!state.isTimed && state.cursor >= state.text.length) {
+                finishExercise();
+            } else {
+                updateCursorVisual();
+                highlightNextKey();
+            }
+        }
+
+        function startTimer() {
+            stopTimer();
+            state.timerInterval = setInterval(() => {
+                if (state.isTimed) {
+                    const elapsedSec = (Date.now() - state.startTime) / 1000;
+                    state.remainingSeconds = Math.max(0, state.totalSeconds - elapsedSec);
+                    const wholeSec = Math.ceil(state.remainingSeconds);
+
+                    // Dezentes Tick-Geräusch in den letzten 5 Sekunden
+                    if (wholeSec <= 5 && wholeSec > 0 && wholeSec !== state.lastTickSecond) {
+                        state.lastTickSecond = wholeSec;
+                        playSound('tick');
+                    }
+
+                    updateCountdownUI();
+                    if (state.remainingSeconds <= 0) {
+                        finishExercise();
+                        return;
+                    }
+                }
+                updateStatsUI();
+            }, 100);
+        }
+
+        function stopTimer() {
+            if (state.timerInterval) {
+                clearInterval(state.timerInterval);
+                state.timerInterval = null;
+            }
+        }
+
+        function formatSeconds(sec) {
+            const s = Math.ceil(sec);
+            const mins = Math.floor(s / 60);
+            const rem = s % 60;
+            return `${mins}:${rem < 10 ? '0' : ''}${rem}`;
+        }
+
+        function updateCountdownUI() {
+            if (!state.isTimed) return;
+            const timerText = document.getElementById('countdown-timer-text');
+            const statusLabel = document.getElementById('countdown-status-label');
+            const bar = document.getElementById('countdown-bar');
+
+            timerText.textContent = formatSeconds(state.remainingSeconds);
+            const pct = state.totalSeconds > 0 ? Math.max(0, (state.remainingSeconds / state.totalSeconds) * 100) : 0;
+            bar.style.width = `${pct}%`;
+
+            if (!state.startTime) {
+                statusLabel.textContent = '⏱️ Startet beim ersten Tastendruck';
+                timerText.className = 'text-xl font-extrabold font-mono text-blue-600 dark:text-blue-400';
+                bar.className = 'h-full bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full transition-all duration-200';
+            } else if (state.remainingSeconds <= 10) {
+                statusLabel.textContent = '🔥 Endspurt!';
+                timerText.className = 'text-xl font-extrabold font-mono text-rose-600 dark:text-rose-400';
+                bar.className = 'h-full bg-gradient-to-r from-amber-500 to-rose-500 rounded-full transition-all duration-150';
+            } else {
+                statusLabel.textContent = '⏱️ Zeit-Sprint läuft...';
+                timerText.className = 'text-xl font-extrabold font-mono text-blue-600 dark:text-blue-400';
+                bar.className = 'h-full bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full transition-all duration-150';
+            }
+        }
+
+        function calculateStats() {
+            let elapsedMin = 0;
+            if (state.startTime) {
+                const elapsedMs = state.isTimed && state.isFinished
+                    ? state.totalSeconds * 1000
+                    : Math.max(Date.now() - state.startTime, 500);
+                elapsedMin = elapsedMs / 60000;
+            }
+            const cpm = elapsedMin > 0 ? Math.round(state.correctChars / elapsedMin) : 0;
+            const wpm = Math.round(cpm / 5);
+            const acc = state.totalKeystrokes > 0
+                ? Math.max(0, Math.round(((state.totalKeystrokes - state.errors) / state.totalKeystrokes) * 100))
+                : 100;
+            const pct = !state.isTimed && state.text.length > 0
+                ? Math.round((state.cursor / state.text.length) * 100)
+                : 0;
+            return { wpm, cpm, acc, pct };
+        }
+
+        function updateStatsUI() {
+            const { wpm, cpm, acc, pct } = calculateStats();
+            document.getElementById('stat-wpm').textContent = wpm;
+            document.getElementById('stat-cpm').textContent = cpm;
+            document.getElementById('stat-acc').textContent = `${acc}%`;
+            document.getElementById('stat-errors').textContent = state.errors;
+            if (!state.isTimed) {
+                document.getElementById('stat-progress-text').textContent = `${pct}%`;
+                document.getElementById('stat-progress-bar').style.width = `${pct}%`;
+            }
+        }
+
+        /* =========================================================
+           10. ABSCHLUSS, STERNE & MODALS
+           ========================================================= */
+        function finishExercise() {
+            state.isFinished = true;
+            stopTimer();
+            playSound('success');
+            updateStatsUI();
+            updateCountdownUI();
+
+            const { wpm, cpm, acc } = calculateStats();
+            const lesson = LESSONS.find(l => l.id === state.lessonId);
+            const key = exKey(lesson.id, state.exerciseIdx);
+
+            // Faire Sterne-Bewertung (1–3 Sterne)
+            let stars = 1;
+            if (acc >= 90 && wpm >= Math.round(lesson.targetWpm * 0.75)) stars = 2;
+            if (acc >= 95 && wpm >= lesson.targetWpm) stars = 3;
+
+            const prev = progress[key] || { stars: 0, bestWpm: 0, bestAcc: 0 };
+            const isNewBest = prev.bestWpm > 0 && wpm > prev.bestWpm;
+
+            progress[key] = {
+                stars: Math.max(prev.stars, stars),
+                bestWpm: Math.max(prev.bestWpm, wpm),
+                bestAcc: Math.max(prev.bestAcc, acc)
+            };
+            saveProgress();
+            renderExerciseStepper(lesson);
+
+            // Auswertungs-Modal befüllen
+            document.getElementById('modal-new-best').classList.toggle('hidden', !isNewBest);
+            document.getElementById('modal-stars').innerHTML = [1, 2, 3].map(i =>
+                `<span class="${i <= stars ? 'text-amber-400 drop-shadow-sm' : 'text-slate-200 dark:text-slate-700'}">★</span>`
+            ).join('');
+
+            const titles = { 1: 'Gut gemacht!', 2: 'Sehr stark!', 3: 'Meisterhaft!' };
+            document.getElementById('modal-title').textContent = state.isTimed ? `⏱️ Sprint beendet – ${titles[stars]}` : titles[stars];
+            document.getElementById('modal-subtitle').textContent = `Lektion ${lesson.id} · Übung ${state.exerciseIdx + 1} (${EXERCISE_TYPES[state.exerciseIdx]})`;
+            document.getElementById('modal-wpm').textContent = wpm;
+            document.getElementById('modal-acc').textContent = `${acc}%`;
+            document.getElementById('modal-cpm').textContent = cpm;
+            document.getElementById('modal-chars').textContent = state.correctChars;
+            document.getElementById('modal-errors').textContent = state.errors;
+
+            // Problem-Tasten
+            const problemBox = document.getElementById('modal-problem-keys-box');
+            const problemList = document.getElementById('modal-problem-keys');
+            const sortedErrors = Object.entries(state.errorCountsByChar)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 5);
+
+            if (sortedErrors.length === 0) {
+                problemBox.classList.add('hidden');
+            } else {
+                problemBox.classList.remove('hidden');
+                problemList.innerHTML = sortedErrors.map(([ch, count]) =>
+                    `<span class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 text-xs font-mono font-semibold text-rose-600 dark:text-rose-400">${ch} <span class="opacity-65">(${count}×)</span></span>`
+                ).join('');
+            }
+
+            const nextBtn = document.getElementById('modal-next-btn');
+            if (state.exerciseIdx + 1 < lesson.exercises.length) {
+                const nextIsTimed = Boolean(lesson.exercises[state.exerciseIdx + 1].timed);
+                nextBtn.textContent = nextIsTimed ? '⏱️ Zum Zeit-Sprint →' : `Übung ${state.exerciseIdx + 2} starten →`;
+            } else if (state.lessonId < LESSONS.length) {
+                nextBtn.textContent = `Lektion ${state.lessonId + 1} starten →`;
+            } else {
+                nextBtn.textContent = 'Zur Übersicht';
+            }
+
+            document.getElementById('result-modal').classList.remove('hidden');
+        }
+
+        function retryFromModal() {
+            resetCurrentExercise();
+        }
+
+        function goOverviewFromModal() {
+            document.getElementById('result-modal').classList.add('hidden');
+            switchView('lessons');
+        }
+
+        function nextFromModal() {
+            const lesson = LESSONS.find(l => l.id === state.lessonId);
+            if (state.exerciseIdx + 1 < lesson.exercises.length) {
+                startLesson(state.lessonId, state.exerciseIdx + 1);
+            } else if (state.lessonId < LESSONS.length) {
+                startLesson(state.lessonId + 1, 0);
+            } else {
+                goOverviewFromModal();
+            }
+        }
+
+        // Reset-Modal
+        function openResetModal() {
+            document.getElementById('reset-modal').classList.remove('hidden');
+        }
+        function closeResetModal() {
+            document.getElementById('reset-modal').classList.add('hidden');
+        }
+        function confirmResetProgress() {
+            progress = {};
+            saveProgress();
+            closeResetModal();
+            renderDashboard();
+        }
+
+        /* =========================================================
+           11. FOKUS & INITIALISIERUNG
+           ========================================================= */
+        function focusTypingArea() {
+            document.getElementById('blur-overlay').classList.add('hidden');
+            if ('ontouchstart' in window) {
+                document.getElementById('mobile-input').focus();
+            }
+        }
+
+        window.addEventListener('keydown', handleKeyInput);
+        window.addEventListener('blur', () => {
+            if (state.view === 'practice' && !state.isFinished) {
+                document.getElementById('blur-overlay').classList.remove('hidden');
+            }
+        });
+        window.addEventListener('focus', () => {
+            document.getElementById('blur-overlay').classList.add('hidden');
+        });
+
+        document.getElementById('mobile-input').addEventListener('input', (e) => {
+            const val = e.target.value;
+            if (val.length > 0) {
+                const lastChar = val[val.length - 1];
+                handleKeyInput({ key: lastChar, preventDefault: () => {} });
+                e.target.value = '';
+            }
+        });
+
+        window.onload = function () {
+            loadSavedData();
+            applySettingsUI();
+            renderKeyboard();
+            switchView('lessons');
+        };
+    </script>
+</body>
+</html>
